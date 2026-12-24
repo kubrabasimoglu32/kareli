@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kareli · konuştukça dolan sayfa</title>
+<meta name="description" content="Boş bir sayfayla başla, ne istediğini yaz, kutuların kendi yerini bulsun.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://geocoding-api.open-meteo.com https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript>Bu sayfanın çalışması için JavaScript gerekiyor.</noscript>
+
+<main id="login" class="login" hidden>
+  <form id="login-form" class="login-card" novalidate>
+    <h1>Kareli</h1>
+    <p>Boş bir sayfayla başla. Ne istediğini yaz, sayfa sana göre dolsun.</p>
+    <label>Kullanıcı adı <input id="login-name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required></label>
+    <label>Parola <input id="login-pass" type="password" autocomplete="current-password" maxlength="100" required></label>
+    <p id="login-error" class="error" role="alert"></p>
+    <button class="primary" type="submit">Tuvalimi aç</button>
+    <p class="hint">İlk girişte hesabın bu tarayıcıda oluşturulur. Başka yerde kullandığın bir parolayı yazma.</p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="bar">
+    <span class="brand">Kareli</span>
+    <button id="engine" class="engine" type="button"></button>
+    <span class="spacer"></span>
+    <span id="who" class="who"></span>
+    <button id="logout" class="plain" type="button">Çıkış</button>
+  </header>
+  <main class="desk"><div id="canvas" class="canvas" role="region" aria-label="Tuval"></div></main>
+
+  <div class="dock">
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="confirm" class="confirm" role="group" aria-labelledby="confirm-q" hidden>
+      <p><strong id="confirm-q"></strong> <span id="confirm-note"></span></p>
+      <button id="no" class="secondary" type="button">Hayır</button>
+      <button id="yes" class="primary" type="button">Evet</button>
+    </div>
+    <div id="examples" class="examples" hidden></div>
+    <form id="composer" class="composer">
+      <span id="target" class="target" hidden><span id="target-name"></span><button id="target-clear" type="button" aria-label="Kutu seçimini kaldır">×</button></span>
+      <input id="prompt" maxlength="500" autocomplete="off" aria-label="Ne istiyorsun?" placeholder="Ne istiyorsun?">
+      <button id="mic" class="plain" type="button" aria-label="Sesle yaz" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button id="send" class="primary" type="submit">Oluştur</button>
+    </form>
+  </div>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-h">
+  <form id="settings-form">
+    <h2 id="settings-h">Yapay zekâ ayarı</h2>
+    <p id="settings-state"></p>
+    <label>Gemini API anahtarın <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+    <label>Model <select id="model"></select></label>
+    <p class="hint">Anahtar yalnızca bu tarayıcının localStorage alanında durur ve yalnızca Google'a gönderilir. Ortak bilgisayarda işin bitince sil. İsteğin ve tuvalindeki kutuların içeriği kararı vermesi için Gemini'ye iletilir. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Ücretsiz anahtar al</a></p>
+    <div class="row"><button id="key-delete" class="plain" type="button">Anahtarı sil</button><span class="spacer"></span><button id="settings-close" class="secondary" type="button">Vazgeç</button><button class="primary" type="submit">Kaydet</button></div>
+  </form>
+</dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

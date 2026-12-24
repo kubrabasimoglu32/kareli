@@ -1,0 +1,16 @@
+{
+  "name": "kareli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Konuştukça dolan, kişiye özel AI-native tuval",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/unit.test.mjs tests/golden.test.mjs",
+    "test:ai": "node scripts/golden-ai.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

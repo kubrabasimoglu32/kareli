@@ -1,0 +1,15 @@
+{
+  "now": "2026-12-24T12:00",
+  "cases": [
+    { "intent": "Final sınavıma geri sayım koy, 15 Ocak 2027 saat 09:00", "expect": { "type": "countdown", "target": "2027-01-15T09:00" } },
+    { "intent": "Bugünkü yapılacaklarım: rapor yaz, kitap oku", "expect": { "type": "todo", "items": [{ "text": "Rapor yaz", "done": false }, { "text": "Kitap oku", "done": false }] } },
+    { "intent": "İstanbul hava durumu", "expect": { "type": "weather", "city": "İstanbul" } },
+    { "intent": "Not al: hocaya proje konusunu sor", "expect": { "type": "note", "text": "Hocaya proje konusunu sor" } },
+    { "intent": "Saniyeli bir saat koy", "expect": { "type": "clock", "showSeconds": true } },
+    { "intent": "Tokyo saati", "expect": { "type": "clock", "timezone": "Asia/Tokyo" } },
+    { "intent": "https://github.com bağlantısını ekle", "expect": { "type": "link", "links.0.url": "https://github.com" } },
+    { "intent": "Çalışma saatlerimin sütun grafiği: Pzt 3, Sal 5, Çar 2", "expect": { "type": "chart", "chartType": "bar", "labels": ["Pzt", "Sal", "Çar"], "values": [3, 5, 2] } },
+    { "intent": "50 dakika çalışma 10 dakika mola pomodoro", "expect": { "type": "pomodoro", "workMin": 50, "breakMin": 10 } },
+    { "intent": "Vizem 45, finalden kaç almalıyım?", "expect": { "type": "passcalc", "midterm": 45, "midtermWeight": 40, "passGrade": 50 } }
+  ]
+}
