@@ -170,7 +170,7 @@ export function localDecision({ text, widgets = [], selectedId, now = new Date()
     if (t) {
       const patch = buildPatch(t, text, f, now);
       if (Object.keys(patch).length) return { action: 'update', targetId: t.id, widget: patch, message: `${nameOf(t)} güncellendi.` };
-      return clarify('Bu değişikliği yerel kurallarla yapamıyorum. Ayarlardan Gemini anahtarı eklersen daha serbest yazabilirsin.');
+      return clarify('Bu değişikliği yerel kurallarla yapamıyorum. Ayarlardan bir yapay zekâ anahtarı eklersen daha serbest yazabilirsin.');
     }
   }
   const todoAdd = /(yapilacaklar\w*(a|ma)|listesine|listeme|listeye)\b.*\bekle/.test(f) && widgets.filter((w) => w.type === 'todo').at(-1);

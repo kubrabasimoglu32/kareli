@@ -2,7 +2,7 @@
 
 Konuştukça dolan, kişiye özel AI-native tuval. Kullanıcı boş bir kareli sayfayla başlar, ne istediğini yazar ya da söyler, yapay zekâ bunu bir kutuya çevirir ve sorar: **"Saklayayım mı?"**
 
-- **Canlı link:** BURAYA_CANLI_LINK
+- **Canlı link:** https://kareli-puce.vercel.app
 - **Demo videosu:** BURAYA_YOUTUBE_LINKI
 - **Hazırlayan:** AD SOYAD, ÖĞRENCİ NO (YZM301 bonus ödevi)
 
@@ -42,7 +42,7 @@ Dokuz kutu türü var: not, yapılacaklar, geri sayım, saat, hava durumu, bağl
 ```mermaid
 flowchart LR
   A[Kullanıcının isteği] --> B{Bağlantı}
-  B -->|kendi anahtarı| C[Gemini]
+  B -->|kendi anahtarı| C[OpenRouter ya da Gemini]
   B -->|Vercel| D[api/intent.js] --> C
   B -->|anahtar yok| E[Yerel kurallar]
   C --> F[JSON karar]
@@ -57,7 +57,7 @@ flowchart LR
 
 **Yerel kurallar yapay zekâ değildir.** Anahtar yokken sayfanın yine de denenebilmesi için yazılmış basit bir kural motorudur. Hangi yolun kullanıldığı üst çubukta yazar.
 
-**Teknolojiler:** Derleme adımı olmayan HTML, CSS ve JavaScript modülleri; Gemini API; Open-Meteo (anahtarsız hava durumu); Vercel Functions; Node test runner; Playwright.
+**Teknolojiler:** Derleme adımı olmayan HTML, CSS ve JavaScript modülleri; OpenRouter ya da Gemini API; Open-Meteo (anahtarsız hava durumu); Vercel Functions; Node test runner; Playwright.
 
 ## Kurulum
 
@@ -68,12 +68,12 @@ npm install
 npm start        # http://localhost:4173
 ```
 
-Yerelde Gemini ile çalıştırmak için sunucuyu `GEMINI_API_KEY` ortam değişkeniyle başlat ya da anahtarı uygulamadaki ayar penceresine gir.
+Yerelde yapay zekâ ile çalıştırmak için sunucuyu `OPENROUTER_API_KEY` ya da `GEMINI_API_KEY` ortam değişkeniyle başlat ya da anahtarı uygulamadaki ayar penceresine gir.
 
 ### Vercel (önerilen)
 
 1. Repoyu Vercel'de içe aktar. Framework: **Other**. Build ayarı gerekmez.
-2. Settings → Environment Variables bölümüne `GEMINI_API_KEY` ekle ve yeniden yayınla.
+2. Settings → Environment Variables bölümüne `OPENROUTER_API_KEY` ekle (ya da `GEMINI_API_KEY`; ikisi de varsa OpenRouter kullanılır) ve yeniden yayınla.
 
 Anahtar yalnızca sunucuda durur. Uç nokta istek boyutunu sınırlar ve başka sitelerden gelen tarayıcı isteklerini reddeder; kullanıcı başına hız sınırı yoktur, bu yüzden faturalandırması kapalı bir anahtar kullan.
 
@@ -83,7 +83,11 @@ Settings → Pages → Deploy from a branch → `main` / root. Pages'te sunucu o
 
 ## Maliyet
 
-Varsayılan model `gemini-3.1-flash-lite`; ücretsiz katmanı var. Ücretli katmanda fiyatı 1 milyon token için 0,25 $ giriş, 1,50 $ çıkış. Yaklaşık 2.000 giriş ve 150 çıkış token **tahminiyle** sorgu başına yaklaşık **0,0007 $** eder. Tuval doldukça giriş artar. `npm run test:ai` gerçek ortalamayı yazdırır.
+OpenRouter'da varsayılan model `z-ai/glm-5.3:free`: sorgu başına maliyet **0 $**, günlük istek sınırı var.
+
+Gemini anahtarı kullanılırsa model `gemini-3.1-flash-lite`; ücretsiz katmanı var, ücretli katmanda yaklaşık 2.000 giriş ve 150 çıkış token **tahminiyle** sorgu başına yaklaşık 0,0007 $ eder (1 milyon token: 0,25 $ giriş, 1,50 $ çıkış).
+
+Tuval doldukça giriş artar. `npm run test:ai` gerçek token ortalamasını yazdırır.
 
 ## Testler
 
@@ -91,23 +95,23 @@ Varsayılan model `gemini-3.1-flash-lite`; ücretsiz katmanı var. Ücretli katm
 npm test                                # şema, yerleşim, hata kodları, golden set
 npx playwright install chromium
 npm run test:e2e                        # tarayıcı ve ekran görüntüsü testleri
-GEMINI_API_KEY=... npm run test:ai      # golden set, gerçek Gemini ile
+OPENROUTER_API_KEY=... npm run test:ai  # golden set, gerçek yapay zekâ ile
 ```
 
-- **Determinizm:** `temperature: 0`, sabit model, sabit istem ve şema.
+- **Determinizm:** `temperature: 0`, sabit model, sabit istem ve şema. OpenRouter'da asıl model meşgulse sıradaki yedek modele geçilir; o durumda çıktı değişebilir.
 - **Golden set:** `tests/golden.json`, 10 niyet ve beklenen kutu tanımı.
 - **Ekran görüntüsü:** sabit saat ve sabit hava verisiyle Playwright `toHaveScreenshot`. Referans görüntüler Linux içindir; başka sistemde önce `npx playwright test --update-snapshots` çalıştır.
 
 | Test | Sonuç |
 |---|---|
-| Birim testleri ve golden set (yerel kurallar) | 20/20 |
-| Tarayıcı testleri (Gemini yanıtları taklit edilerek) | 7/7 |
-| Golden set (gerçek Gemini) | Henüz çalıştırılmadı |
+| Birim testleri ve golden set (yerel kurallar) | 21/21 |
+| Tarayıcı testleri (yapay zekâ yanıtları taklit edilerek) | 7/7 |
+| Golden set (gerçek yapay zekâ) | Henüz çalıştırılmadı |
 
 ## Sınırlar
 
 - Hesap ve kutular yalnızca aynı tarayıcıda durur, cihazlar arasında eşitlenmez. Yerel giriş kullanıcıları ayırır ama bilgisayara erişen birine karşı gerçek bir güvenlik sağlamaz.
-- Gemini kullanılırken istek ve tuvaldeki kutuların içeriği Google'a gönderilir.
+- Yapay zekâ kullanılırken istek ve tuvaldeki kutuların içeriği OpenRouter'a (ve modeli barındıran servise) ya da Google'a gönderilir. Kutulara kişisel bilgi yazma.
 - 960 pikselden dar ekranlarda kutular alt alta dizilir; sürükleme ve boyutlandırma geniş ekranda çalışır.
 
 Geliştirme sırasında Claude'dan yardım alındı. Yazı tipleri (Bricolage Grotesque, Instrument Sans) SIL Open Font License ile dağıtılır.

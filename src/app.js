@@ -1,20 +1,21 @@
 import { COLS, validateDecision } from './schema.js';
-import { askGemini, DEFAULT_MODEL, MODELS, IntentError } from './gemini.js';
+import { DEFAULT_MODEL, MODELS, IntentError } from './gemini.js';
+import { askAI } from './openrouter.js';
 import { localDecision, fold } from './local-intent.js';
 import { findFree, place, rowsOf } from './layout.js';
 import { h, svg, renderBody, toLocalIso } from './widgets.js';
 import * as store from './store.js';
 
 const $ = (id) => document.getElementById(id);
-const TIMEOUT = 20_000;
+const TIMEOUT = 30_000;
 const EXAMPLES = ['Final sınavıma geri sayım koy', 'Bugünkü yapılacaklarım', 'İstanbul hava durumu', 'Vizem 45, finalden kaç almalıyım?'];
 const ERRORS = {
   timeout: 'Yapay zekâ zamanında yanıt vermedi.',
   network: 'Yapay zekâya bağlanılamadı. İnternetini kontrol et.',
-  auth: 'Gemini anahtarı kabul edilmedi. Ayarlardan anahtarını kontrol et.',
-  quota: 'Gemini kullanım sınırına ulaşıldı. Bir dakika sonra tekrar dene.',
-  model: 'Seçili Gemini modeli bulunamadı. Ayarlardan başka bir model seç.',
-  server: 'Gemini şu an yanıt veremiyor.',
+  auth: 'Yapay zekâ anahtarı kabul edilmedi. Ayarlardan anahtarını kontrol et.',
+  quota: 'Yapay zekânın kullanım sınırına ulaşıldı. Bir dakika sonra tekrar dene.',
+  model: 'Yapay zekâ modeline erişilemedi. Model kapalı olabilir ya da hesabının gizlilik ayarı izin vermiyor.',
+  server: 'Yapay zekâ şu an yanıt veremiyor.',
   bad_output: 'Yapay zekâ geçerli bir kutu tarif edemedi, bu yüzden tuvale eklenmedi.',
   request: 'İstek kabul edilmedi. Daha kısa ya da farklı yazmayı dene.',
 };
@@ -59,7 +60,7 @@ addEventListener('storage', (e) => { // aynı tuval başka sekmede değişirse
 const engine = () => (settings.key ? 'key' : proxy ? 'proxy' : 'local');
 function showEngine() {
   const kind = engine();
-  $('engine').textContent = kind === 'local' ? 'Yerel kurallar (yapay zekâ kapalı)' : `Gemini açık${kind === 'key' ? ', kendi anahtarın' : ''}`;
+  $('engine').textContent = kind === 'local' ? 'Yerel kurallar (yapay zekâ kapalı)' : `Yapay zekâ açık${kind === 'key' ? ', kendi anahtarın' : ''}`;
   $('engine').classList.toggle('on', kind !== 'local');
 }
 async function detectProxy() {
@@ -73,7 +74,7 @@ async function detectProxy() {
 async function decide(text, list, signal) {
   const now = `${toLocalIso(new Date())} (${new Date().toLocaleDateString('tr', { weekday: 'long' })})`;
   const input = { text, widgets: list, selectedId, now };
-  if (settings.key) return askGemini(input, { key: settings.key, model: settings.model || DEFAULT_MODEL, signal });
+  if (settings.key) return askAI(input, { key: settings.key, model: settings.model || DEFAULT_MODEL, signal });
   let r;
   try {
     r = await fetch('api/intent', { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
@@ -341,7 +342,7 @@ $('examples').append(...EXAMPLES.map((t) => h('button', { type: 'button', textCo
 // ---------- ayarlar ----------
 $('model').append(...MODELS.map((m) => h('option', { value: m, textContent: m })));
 $('engine').addEventListener('click', () => {
-  $('settings-state').textContent = { local: 'Şu an yapay zekâ bağlı değil; istekler basit yerel kurallarla yorumlanıyor. Serbest yazmak için kendi Gemini anahtarını ekle.', proxy: 'Gemini bu sitenin sunucusu üzerinden çalışıyor. İstersen kendi anahtarını kullanabilirsin.', key: 'İstekler kendi Gemini anahtarınla yorumlanıyor.' }[engine()];
+  $('settings-state').textContent = { local: 'Şu an yapay zekâ bağlı değil; istekler basit yerel kurallarla yorumlanıyor. Serbest yazmak için kendi Gemini ya da OpenRouter anahtarını ekle.', proxy: 'Yapay zekâ bu sitenin sunucusu üzerinden çalışıyor. İstersen kendi anahtarını kullanabilirsin.', key: 'İstekler kendi anahtarınla yorumlanıyor.' }[engine()];
   $('key').value = settings.key ?? ''; $('model').value = MODELS.includes(settings.model) ? settings.model : DEFAULT_MODEL;
   $('key-delete').hidden = !settings.key;
   $('settings').showModal();
@@ -351,7 +352,7 @@ function keep(next, text) {
   settings = next; $('settings').close(); showEngine();
   store.saveSettings(user, settings) ? toast(text) : toast('Ayar kaydedilemedi, yalnızca bu oturumda geçerli.', { bad: true });
 }
-$('settings-form').addEventListener('submit', (e) => { e.preventDefault(); const key = $('key').value.trim(); keep(key ? { key, model: $('model').value } : {}, key ? 'Gemini anahtarı kaydedildi.' : 'Ayar kaydedildi.'); });
+$('settings-form').addEventListener('submit', (e) => { e.preventDefault(); const key = $('key').value.trim(); keep(key ? { key, model: $('model').value } : {}, key ? 'Anahtar kaydedildi.' : 'Ayar kaydedildi.'); });
 $('key-delete').addEventListener('click', () => keep({}, 'Anahtar silindi.'));
 
 // ---------- sesli giriş ----------

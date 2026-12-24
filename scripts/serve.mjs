@@ -1,4 +1,4 @@
-// Yerel geliştirme sunucusu (bağımlılıksız). GEMINI_API_KEY tanımlıysa /api/intent de çalışır.
+// Yerel geliştirme sunucusu (bağımlılıksız). OPENROUTER_API_KEY ya da GEMINI_API_KEY tanımlıysa /api/intent de çalışır.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';

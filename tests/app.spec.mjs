@@ -77,7 +77,7 @@ const GEMINI = 'https://generativelanguage.googleapis.com/**';
 const answer = (o) => ({ json: { candidates: [{ content: { parts: [{ text: typeof o === 'string' ? o : JSON.stringify(o) }] } }] } });
 test('Gemini yolu ve Z9: hatalar sayfayı çökertmez', async ({ page }) => {
   await withKey(page);
-  await expect(page.locator('#engine')).toContainText('Gemini açık');
+  await expect(page.locator('#engine')).toContainText('Yapay zekâ açık');
   let mode;
   await page.route(GEMINI, (r) => mode === 'net' ? r.abort() : typeof mode === 'number' ? r.fulfill({ status: mode, body: '{}' }) : r.fulfill(answer(mode)));
   for (const [m, text] of [[429, 'sınırına ulaşıldı'], [500, 'yanıt veremiyor'], [403, 'anahtarı kabul edilmedi'], ['net', 'bağlanılamadı'], ['{bozuk', 'geçerli bir kutu'], [{ action: 'create', message: '', widget: { type: 'html', text: '<img onerror=alert(1)>' } }, 'geçerli bir kutu']]) {
@@ -92,7 +92,7 @@ test('zaman aşımı mesajı', async ({ page }) => {
   await withKey(page);
   await page.route(GEMINI, () => {});
   await ask(page, 'not'); await expect(page.locator('#send')).toHaveText('Durdur');
-  await page.clock.fastForward(21_000);
+  await page.clock.fastForward(31_000);
   await expect(page.locator('#toast')).toContainText('zamanında yanıt vermedi');
 });
 test('bozuk kayıt sayfayı çökertmez', async ({ page }) => {

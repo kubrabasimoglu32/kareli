@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kareli · konuştukça dolan sayfa</title>
 <meta name="description" content="Boş bir sayfayla başla, ne istediğini yaz, kutuların kendi yerini bulsun.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://geocoding-api.open-meteo.com https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://openrouter.ai https://geocoding-api.open-meteo.com https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -55,9 +55,9 @@
   <form id="settings-form">
     <h2 id="settings-h">Yapay zekâ ayarı</h2>
     <p id="settings-state"></p>
-    <label>Gemini API anahtarın <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
-    <label>Model <select id="model"></select></label>
-    <p class="hint">Anahtar yalnızca bu tarayıcının localStorage alanında durur ve yalnızca Google'a gönderilir. Ortak bilgisayarda işin bitince sil. İsteğin ve tuvalindeki kutuların içeriği kararı vermesi için Gemini'ye iletilir. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Ücretsiz anahtar al</a></p>
+    <label>Gemini ya da OpenRouter anahtarın <input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+    <label>Gemini modeli <select id="model"></select></label>
+    <p class="hint">Anahtar yalnızca bu tarayıcının localStorage alanında durur ve yalnızca anahtarın ait olduğu servise (Google ya da OpenRouter) gönderilir. Ortak bilgisayarda işin bitince sil. İsteğin ve tuvalindeki kutuların içeriği kararı vermesi için bu servise iletilir. Ücretsiz anahtar: <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">OpenRouter</a> ya da <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Gemini</a></p>
     <div class="row"><button id="key-delete" class="plain" type="button">Anahtarı sil</button><span class="spacer"></span><button id="settings-close" class="secondary" type="button">Vazgeç</button><button class="primary" type="submit">Kaydet</button></div>
   </form>
 </dialog>

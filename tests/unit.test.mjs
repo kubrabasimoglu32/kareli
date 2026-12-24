@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidget, validateDecision } from '../src/schema.js';
 import { askGemini, parseDecision } from '../src/gemini.js';
+import { askAI, OPENROUTER_MODELS } from '../src/openrouter.js';
 import { localDecision } from '../src/local-intent.js';
 import { place, findFree } from '../src/layout.js';
 import { neededFinal } from '../src/widgets.js';
@@ -82,11 +83,21 @@ test('Gemini istemcisi: eski alan adlarına bir kez geri düşer', async () => {
 });
 test('Vercel fonksiyonu: anahtar yoksa, başka kökenden ya da bozuk gövdeyle çalışmaz', async () => {
   const call = async (req) => { const res = { setHeader() {}, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await intent({ headers: { host: 'x.app' }, ...req }, res); return res; };
-  delete process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_API_KEY; delete process.env.OPENROUTER_API_KEY;
   assert.equal((await call({ method: 'GET' })).body.ready, false); assert.equal((await call({ method: 'POST' })).code, 503);
   process.env.GEMINI_API_KEY = 'gizli';
   const g = await call({ method: 'GET' }); assert.equal(g.body.ready, true); assert.ok(!JSON.stringify(g.body).includes('gizli'));
   assert.equal((await call({ method: 'POST', headers: { host: 'x.app', origin: 'https://kotu.site' }, body: {} })).code, 403);
   assert.equal((await call({ method: 'POST', body: { text: 'a'.repeat(501), widgets: [], now: 'n' } })).code, 400);
   delete process.env.GEMINI_API_KEY;
+});
+test('OpenRouter: sk-or- anahtarı doğru servise gider, hatalar ve kod bloğu çözülür', async () => {
+  const chat = (content) => ({ choices: [{ message: { content } }] });
+  let url, sent;
+  const go = (res) => askAI({ text: 'x', widgets: [], now: 'n' }, { key: 'sk-or-v1-deneme', fetchFn: async (u, o) => { url = u; sent = JSON.parse(o.body); return res; } });
+  const r = await go(reply(200, chat('```json\n{"action":"create","message":"","widget":{"type":"weather","city":"İstanbul"}}\n```')));
+  assert.equal(r.widget.city, 'İstanbul'); assert.match(url, /^https:\/\/openrouter\.ai\//); assert.equal(sent.temperature, 0); assert.deepEqual(sent.models, OPENROUTER_MODELS);
+  for (const [res, code] of [[reply(401, ''), 'auth'], [reply(429, ''), 'quota'], [reply(404, ''), 'model'], [reply(200, { error: { code: 429, message: 'x' } }), 'quota'], [reply(200, chat(null)), 'bad_output'], [reply(200, chat('merhaba')), 'bad_output']]) {
+    await assert.rejects(go(res), (e) => e.code === code, code);
+  }
 });
