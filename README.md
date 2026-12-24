@@ -3,8 +3,8 @@
 Konuştukça dolan, kişiye özel AI-native tuval. Kullanıcı boş bir kareli sayfayla başlar, ne istediğini yazar ya da söyler, yapay zekâ bunu bir kutuya çevirir ve sorar: **"Saklayayım mı?"**
 
 - **Canlı link:** https://kareli-puce.vercel.app
-- **Demo videosu:** BURAYA_YOUTUBE_LINKI
-- **Hazırlayan:** AD SOYAD, ÖĞRENCİ NO (YZM301 bonus ödevi)
+- **Demo videosu:** https://youtu.be/zF5i1rkouvQ
+- **Hazırlayan:** Kübra Başımoğlu, 241478081
 
 | Boş tuval | Dolu tuval |
 |---|---|
