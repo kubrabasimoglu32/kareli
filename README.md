@@ -105,7 +105,7 @@ OPENROUTER_API_KEY=... npm run test:ai  # golden set, gerçek yapay zekâ ile
 | Test | Sonuç |
 |---|---|
 | Birim testleri ve golden set (yerel kurallar) | 21/21 |
-| Tarayıcı testleri (yapay zekâ yanıtları taklit edilerek) | 7/7 |
+| Tarayıcı testleri (yapay zekâ yanıtları taklit edilerek) | 8/8 |
 | Golden set (gerçek yapay zekâ) | Henüz çalıştırılmadı |
 
 ## Sınırlar

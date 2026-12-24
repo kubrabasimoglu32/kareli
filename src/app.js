@@ -22,7 +22,7 @@ const ERRORS = {
 
 let user = null, widgets = [], settings = {}, proxy = false;
 let pending = null;   // { mode: 'create'|'update'|'delete', widget?, targetId? }
-let selectedId = null, busy = null;
+let selectedId = null, busy = null, busySince = 0; // ilk 2 sn'de çift tıklama isteği durdurmaz
 const nodes = new Map(); // id -> { el, body, sig, tick }
 const wide = matchMedia('(min-width: 960px)');
 
@@ -92,7 +92,7 @@ function checked(raw, list) {
 
 // ---------- istek akışı ----------
 const byId = (id) => widgets.find((w) => w.id === id);
-$('composer').addEventListener('submit', (e) => { e.preventDefault(); if (busy) { busy.abort('user'); return; } submit($('prompt').value.trim()); });
+$('composer').addEventListener('submit', (e) => { e.preventDefault(); if (busy) { if (performance.now() - busySince > 2000) busy.abort('user'); return; } submit($('prompt').value.trim()); });
 
 async function submit(text, forceLocal = false) {
   if (!text || busy) return;
@@ -203,7 +203,7 @@ function hideToast() { clearTimeout(toastTimer); $('toast').hidden = true; }
 const undoToast = (text, before) => { if ($('toast').classList.contains('bad') && !$('toast').hidden) return; toast(text, { actions: [['Geri al', () => { pending = null; commit(before); }]] }); };
 
 function setBusy(ctl) {
-  busy = ctl;
+  busy = ctl; busySince = performance.now();
   $('send').textContent = ctl ? 'Durdur' : 'Oluştur';
   $('composer').setAttribute('aria-busy', String(Boolean(ctl)));
   $('prompt').readOnly = Boolean(ctl);

@@ -124,3 +124,9 @@ test('telefon: yatay taşma yok', async ({ page }) => {
   const send = await page.locator('#send').boundingBox(); expect(send.x + send.width).toBeLessThanOrEqual(380);
   if (process.env.DOCS) await page.screenshot({ path: '/tmp/tel.png' });
 });
+test('çift tıklama isteği durdurmaz', async ({ page }) => {
+  await withKey(page);
+  await page.route(GEMINI, async (r) => { await new Promise((ok) => setTimeout(ok, 600)); await r.fulfill(answer({ action: 'create', message: '', widget: { type: 'note', text: 'a' } })); });
+  await page.fill('#prompt', 'not'); await page.dblclick('#send');
+  await expect(page.locator('#confirm')).toContainText('Saklayayım mı?');
+});
